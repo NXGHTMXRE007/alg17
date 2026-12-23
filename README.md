@@ -1,6 +1,6 @@
-https://github.com/NXGHTMXRE007/alg16
+https://github.com/NXGHTMXRE007/alg17
 
-# Лабораторная работа №16
+# Лабораторная работа №17
 
 
 
