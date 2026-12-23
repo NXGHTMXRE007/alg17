@@ -1,86 +1,114 @@
 ﻿#include <iostream>
-#include <vector>
 #include <string>
-#include <unordered_map>
-#include <clocale>
+#include <vector>
 
 using namespace std;
 
-// Вычисление префикс-функции для широкой строки
-vector<int> computePrefixFunction(const wstring& pattern) {
-    int m = static_cast<int>(pattern.length());
-    vector<int> pi(m, 0);
-    // Заполняем массив
-    for (int i = 1; i < m; ++i) {
-        int j = pi[i - 1];
-        while (j > 0 && pattern[i] != pattern[j]) {
-            j = pi[j - 1];
-        }
-        if (pattern[i] == pattern[j]) {
-            ++j;
-        }
-        pi[i] = j;
+// Абстрактный базовый класс
+class MediaItem {
+protected:
+    string title;
+    int year;
+    string genre;
+
+public:
+    MediaItem(const string& t, int y, const string& g)
+        : title(t), year(y), genre(g) {}
+
+    // Виртуальный деструктор 
+    virtual ~MediaItem() {}
+
+    // Чисто виртуальный метод
+    virtual void use() const = 0;
+
+    // Виртуальный метод вывода информации
+    virtual void printInfo() const {
+        cout << "[" << title << "] (" << year << "), жанр: " << genre;
     }
-    // Возвращаем полностью вычисленный массив
-    return pi;
-}
+};
 
-// Поиск всех вхождений образца в текст (КМП)
-vector<int> kmpSearch(const wstring& text, const wstring& pattern) {
-    vector<int> positions;
-    int n = static_cast<int>(text.length());
-    int m = static_cast<int>(pattern.length());
+// Производный класс 1: Книга
+class Book : public MediaItem {
+private:
+    int pages;
 
-    if (m == 0 || m > n) return positions;
+public:
+    Book(const string& t, int y, const string& g, int p)
+        : MediaItem(t, y, g), pages(p) {}
 
-    vector<int> pi = computePrefixFunction(pattern);
-    int j = 0; 
-    // Проходим по всему тексту
-    for (int i = 0; i < n; ++i) {
-        while (j > 0 && text[i] != pattern[j]) {
-            j = pi[j - 1];
-        }
-        if (text[i] == pattern[j]) {
-            ++j;
-        }
-        if (j == m) {
-            positions.push_back(i - m + 1);
-            j = pi[j - 1];                  
-        }
-    }
-    // Возвращаем вектор со всеми найденными индексами
-    return positions;
-}
-//Bывод частотного словаря
-void printCharFrequency(const string& s) {
-    unordered_map<char, int> freq;
-    for (char ch : s) {
-        freq[ch]++;
+    // Специфичный метод книги
+    void read() const {
+        cout << "Читаем книгу \"" << title << "\" (" << pages << " стр.)\n";
     }
 
-    cout << "Частотный словарь символов для \"" << s << "\":\n";
-    for (const auto& [ch, count] : freq) {
-        cout << "  '" << ch << "' : " << count << "\n";
+    // Переопределение чисто виртуального метода для полиморфного вызова
+    void use() const override {
+        read();
     }
+};
+
+// Производный класс 2: DVD
+class DVD : public MediaItem {
+private:
+    int durationMin;
+
+public:
+    DVD(const string& t, int y, const string& g, int dur)
+        : MediaItem(t, y, g), durationMin(dur) {}
+
+    // Специфичный метод DVD
+    void watch() const {
+        cout << "Смотрим DVD \"" << title << "\" (" << durationMin << " мин.)\n";
+    }
+
+    void use() const override {
+        watch();
+    }
+};
+
+// Производный класс 3: Журнал
+class Magazine : public MediaItem {
+private:
+    int issueNumber;
+
+public:
+    Magazine(const string& t, int y, const string& g, int issue)
+        : MediaItem(t, y, g), issueNumber(issue) {}
+
+    // Специфичный метод журнала
+    void browse() const {
+        cout << "Листаем журнал \"" << title << "\", выпуск №" << issueNumber << "\n";
+    }
+
+    void use() const override {
+        browse();
+    }
+};
+
+void demonstrateItem(const MediaItem* item) {
+    item->printInfo();
+    cout << " -> ";
+    item->use();
 }
 
 int main() {
-    setlocale(LC_ALL, ""); 
-    wstring text = L"привет мир, привет алгоритм, привет студент";
-    wstring pattern = L"привет";
+    setlocale(LC_ALL, "ru");
 
-    vector<int> pos = kmpSearch(text, pattern);
+    Book book("Мастер и Маргарита", 1967, "Роман", 480);
+    DVD dvd("Начало", 2010, "Фантастика", 148);
+    Magazine mag("Мир фантастики", 2024, "Научпоп", 245);
 
-    wcout << L"Текст:   " << text << L"\n";
-    wcout << L"Образец: " << pattern << L"\n";
-    wcout << L"Позиции вхождений: ";
-    for (int p : pos) {
-        wcout << p << L" ";
+    vector<MediaItem*> library = { &book, &dvd, &mag };
+
+    cout << "Полиморфный вызов через базовый класс\n";
+    for (const MediaItem* item : library) {
+        demonstrateItem(item);
     }
-    wcout << L"\n\n";
 
-    string sample = "abracadabra";
-    printCharFrequency(sample);
+    cout << "\nПрямой вызов специфичных методов\n";
+    book.read();
+    dvd.watch();
+    mag.browse();
 
     return 0;
 }
