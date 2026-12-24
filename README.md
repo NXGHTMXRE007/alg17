@@ -8,7 +8,52 @@ https://github.com/NXGHTMXRE007/alg17
 **Группа:** ПИЖ-б-о-25-2(1)
 **Вариант:** 9
 
+```mermaid
+classDiagram
+    class Device {
+        <<abstract>>
+        # string brand
+        # string model
+        # double price
+        # int perf
+        + Device(b: string, m: string, p: double, prf: int)
+        + ~Device()*
+        + getBrand() string
+        + getPrice() double
+        + getPerf() int
+        + print()* void
+        + save(out)* void
+        + load(in)* void
+    }
 
+    class Laptop {
+        - int bat
+        + Laptop(b: string, m: string, p: double, prf: int, bh: int)
+        + print() void
+        + save(out) void
+        + load(in) void
+    }
+
+    class Smartphone {
+        - int cam
+        + Smartphone(b: string, m: string, p: double, prf: int, mp: int)
+        + print() void
+        + save(out) void
+        + load(in) void
+    }
+
+    class Tablet {
+        - double diag
+        + Tablet(b: string, m: string, p: double, prf: int, inch: double)
+        + print() void
+        + save(out) void
+        + load(in) void
+    }
+
+    Device <|-- Laptop
+    Device <|-- Smartphone
+    Device <|-- Tablet
+```
 
 
 
